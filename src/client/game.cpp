@@ -1099,6 +1099,8 @@ void Game::run()
 		updateSound(dtime);
 		processPlayerInteraction(dtime, m_game_ui->m_flags.show_hud);
 		updateFrame(&graph, &stats, dtime, cam_view);
+		// embodied_llm_mop formation_todo 17.9: hand the just-drawn picture to Python with this step's position.
+		client->pyConnStepAfterDraw();
 		updateProfilerGraphs(&graph);
 
                 /* When running headless we assume that the window is always focused, thus, this block is never run */

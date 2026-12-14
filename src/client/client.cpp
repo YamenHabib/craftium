@@ -1100,14 +1100,23 @@ void Client::step(float dtime)
 	/*
 		Handle environment
 	*/
+	// The exchange with Python runs after this frame is drawn (Game::run -> pyConnStepAfterDraw): the original build
+	// sent the picture drawn one step earlier together with this step's position.
+	m_craftium_step_pending = true;
+	m_craftium_step_dtime = dtime;
+}
+
+void Client::pyConnStepAfterDraw()
+{
+	if (!m_craftium_step_pending)
+		return;
+	m_craftium_step_pending = false;
+	LocalPlayer *player = m_env.getLocalPlayer();
 	auto begin = std::chrono::steady_clock::now();
-    pyConnStep(player, dtime);
+	pyConnStep(player, m_craftium_step_dtime);
 	auto end = std::chrono::steady_clock::now();
 	std::chrono::duration<float> duration = end - begin;
-    float seconds = duration.count();
-	m_craftium_lag = seconds;
-
-	// printf("dtime: %f, delta (lag): %lf\n", dtime, seconds);
+	m_craftium_lag = duration.count();
 }
 
 bool Client::loadMedia(const std::string &data, const std::string &filename,

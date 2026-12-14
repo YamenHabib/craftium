@@ -493,6 +493,13 @@ private:
         unsigned char *obs_rwd_buffer = 0;
         void startPyConn();
         void pyConnStep(LocalPlayer *player, float dtime);
+public:
+        // embodied_llm_mop formation_todo 17.9 (2026-12-14): the step only marks the Python exchange; Game::run runs it
+        // right after drawing the frame, so the picture it sends shows the same state as the position it sends.
+        void pyConnStepAfterDraw();
+private:
+        bool m_craftium_step_pending = false;
+        float m_craftium_step_dtime = 0.0f;
 
 	std::unique_ptr<MeshUpdateManager> m_mesh_update_manager;
 	ClientEnvironment m_env;
