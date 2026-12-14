@@ -7,6 +7,21 @@ import shutil
 import random
 
 
+def headless_env() -> dict:
+    """The environment of a headless engine process. SDL's offscreen driver, as before, unless the caller's environment
+    names an SDL driver: a machine whose SDL has no offscreen driver runs the engine on an X display (e.g. inside
+    xvfb-run with SDL_VIDEODRIVER=x11 and LIBGL_ALWAYS_SOFTWARE=1), so the display and GL variables are passed on too."""
+    driver = os.environ.get("SDL_VIDEODRIVER")
+    if not driver:
+        return {"SDL_VIDEODRIVER": "offscreen"}
+    env = {"SDL_VIDEODRIVER": driver}
+    for k in ("DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR", "LIBGL_ALWAYS_SOFTWARE", "GALLIUM_DRIVER",
+              "MESA_GL_VERSION_OVERRIDE"):
+        if k in os.environ:
+            env[k] = os.environ[k]
+    return env
+
+
 def is_minetest_build_dir(path: os.PathLike) -> bool:
     # list of directories required by craftium to exist in the a minetest build directory
     req_dirs = ["builtin", "fonts", "locale", "textures", "bin", "client"]
@@ -182,7 +197,7 @@ class Minetest():
         self.stderr, self.stdout = None, None
 
         if headless:
-            self.proc_env = {"SDL_VIDEODRIVER": "offscreen"}
+            self.proc_env = headless_env()
             # If a GPU id was passed, set this environment variable to tell SDL to render using that GPU.
             # Different env variables might need to be set on different systems. 
             if gpu_id is not None:
@@ -406,7 +421,7 @@ class MTServerOnly():
         self.proc = None  # holds mintest's process
         self.stderr, self.stdout = None, None
 
-        self.proc_env = {"SDL_VIDEODRIVER": "offscreen"}
+        self.proc_env = headless_env()
 
     def start_process(self):
         if self.pipe_proc:
@@ -630,7 +645,7 @@ class MTClientOnly():
         self.proc = None  # holds mintest's process
         self.stderr, self.stdout = None, None
 
-        self.proc_env = {"SDL_VIDEODRIVER": "offscreen"} if headless else None
+        self.proc_env = headless_env() if headless else None
 
     def start_process(self):
         if self.pipe_proc:
